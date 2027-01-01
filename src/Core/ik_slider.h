@@ -106,7 +106,7 @@ typedef struct {
 size_t ik_site_cards(const char *html, size_t len, const char *begin_marker, const char *end_marker,
 					 ik_card *out, size_t cap, int *found);
 
-size_t ik_site_categories(const char *html, size_t len, char (*out)[IK_SITE_CATEGORY_MAX], size_t cap);
+size_t ik_site_options(const char *html, size_t len, int versions, char (*out)[IK_SITE_CATEGORY_MAX], size_t cap);
 
 typedef struct {
 	int64_t identifier;

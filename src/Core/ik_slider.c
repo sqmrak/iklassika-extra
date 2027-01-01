@@ -833,10 +833,10 @@ size_t ik_site_cards(const char *html, size_t len, const char *begin_marker, con
 	return count;
 }
 
-size_t ik_site_categories(const char *html, size_t len, char (*out)[IK_SITE_CATEGORY_MAX], size_t cap) {
+size_t ik_site_options(const char *html, size_t len, int versions, char (*out)[IK_SITE_CATEGORY_MAX], size_t cap) {
 	if (!html || !out || len > IK_SLIDER_HTML_MAX) return 0;
 	const char *end = html + len;
-	const char *cursor = following(html, end, "<select name=\"category\"");
+	const char *cursor = following(html, end, versions ? "<select name=\"ios_version\"" : "<select name=\"category\"");
 	const char *limit = cursor ? find_text(cursor, end, "</select>") : NULL;
 	size_t count = 0;
 	while (limit && count < cap && (cursor = following(cursor, limit, "<option value=\""))) {

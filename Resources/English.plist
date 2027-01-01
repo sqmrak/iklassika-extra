@@ -104,14 +104,8 @@ HTTP %ld · %.0f мс
 	<string>Games of the day</string>
 	<key>Индиго</key>
 	<string>Indigo</string>
-	<key>Категории</key>
-	<string>Categories</string>
-	<key>Категории…</key>
-	<string>Categories…</string>
 	<key>Категория</key>
 	<string>Category</string>
-	<key>Категория: %@</key>
-	<string>Category: %@</string>
 	<key>Классическая</key>
 	<string>Classic</string>
 	<key>Комментарии</key>
@@ -329,8 +323,6 @@ Check your internet connection. If it’s working, the site may be temporarily u
 	<string>iOS installer unavailable</string>
 	<key>Файл пуст или загружен не полностью.</key>
 	<string>The file is empty or incomplete.</string>
-	<key>Фильтр по категории</key>
-	<string>Filter by category</string>
 	<key>Фиолетовый</key>
 	<string>Purple</string>
 	<key>Формат пакета не совпадает со ссылкой.</key>
@@ -393,5 +385,17 @@ Check your internet connection. If it’s working, the site may be temporarily u
 	<string>cydia did not open</string>
 	<key>«%@» установлено. если это твик, сделай respring :3</key>
 	<string>«%@» installed. if it is a tweak, respring :3</string>
+	<key>Фильтры</key>
+	<string>Filters</string>
+	<key>Фильтры…</key>
+	<string>Filters…</string>
+	<key>Все iOS</key>
+	<string>All iOS versions</string>
+	<key>Только 64-bit</key>
+	<string>64-bit only</string>
+	<key>Сбросить фильтры</key>
+	<string>Reset filters</string>
+	<key>Все совместимые</key>
+	<string>All compatible versions</string>
 </dict>
 </plist>

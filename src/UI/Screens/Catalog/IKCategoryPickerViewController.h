@@ -1,9 +1,11 @@
+#import "UI/Common/IKFilterRows.h"
 #import <UIKit/UIKit.h>
 
 @interface IKCategoryPickerViewController : UIViewController <UITableViewDataSource, UITableViewDelegate>
 
 - (id)initWithCategories:(NSArray *)categories
-		selectedCategory:(NSString *)selectedCategory
-			  completion:(void (^)(NSString *category))completion;
+				versions:(NSArray *)versions
+				 filters:(IKCatalogFilters *)filters
+			  completion:(void (^)(IKCatalogFilters *filters))completion;
 
 @end

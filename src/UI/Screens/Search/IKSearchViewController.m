@@ -227,7 +227,7 @@
 	__weak IKSearchViewController *weakSelf = self;
 
 	[[IKAPIClient sharedClient] fetchAppsOfType:nil
-									   category:nil
+									   filters:nil
 										 search:query
 										   page:page
 									 completion:^(NSArray *apps, BOOL hasMore, NSError *error) {

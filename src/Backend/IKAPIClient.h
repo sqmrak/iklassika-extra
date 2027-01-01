@@ -2,6 +2,7 @@
 
 @class IKAppItem;
 @class IKCollection;
+@class IKCatalogFilters;
 
 /* requests run off the main thread, completions return on the main queue */
 @interface IKAPIClient : NSObject
@@ -10,7 +11,7 @@
 
 /* the catalog page is filtered by the ios version */
 - (void)fetchAppsOfType:(NSString *)appType
-			   category:(NSString *)category
+			   filters:(IKCatalogFilters *)filters
 				 search:(NSString *)search
 				   page:(NSInteger)page
 			 completion:(void (^)(NSArray *apps, BOOL hasMore, NSError *error))completion;
@@ -23,8 +24,8 @@
 
 - (void)fetchAppsOfTheDayWithCompletion:(void (^)(NSArray *apps, NSError *error))completion;
 
-- (void)fetchCategoriesForType:(NSString *)appType
-					completion:(void (^)(NSArray *categories, NSError *error))completion;
+- (void)fetchFiltersForType:(NSString *)appType
+					completion:(void (^)(NSArray *categories, NSArray *versions, NSError *error))completion;
 
 /* cached previews leave out temporary download links */
 - (IKAppItem *)previewForApp:(IKAppItem *)app;

@@ -1,3 +1,4 @@
+#import "UI/Common/IKFilterRows.h"
 #import "Core/IKLanguage.h"
 #import "IKModernCategoryPickerViewController.h"
 
@@ -6,9 +7,8 @@
 
 @interface IKModernCategoryPickerViewController ()
 
-@property (nonatomic, copy) NSArray *categories;
-@property (nonatomic, copy) NSString *selectedCategory;
-@property (nonatomic, copy) void (^completion)(NSString *);
+@property (nonatomic, strong) IKFilterRows *rows;
+@property (nonatomic, copy) void (^completion)(IKCatalogFilters *);
 @property (nonatomic, strong) UITableView *tableView;
 
 @end
@@ -16,12 +16,12 @@
 @implementation IKModernCategoryPickerViewController
 
 - (id)initWithCategories:(NSArray *)categories
-		selectedCategory:(NSString *)selectedCategory
-			  completion:(void (^)(NSString *))completion {
+				versions:(NSArray *)versions
+				 filters:(IKCatalogFilters *)filters
+			  completion:(void (^)(IKCatalogFilters *))completion {
 	self = [super initWithNibName:nil bundle:nil];
 	if (self) {
-		_categories = [categories copy];
-		_selectedCategory = [selectedCategory copy];
+		_rows = [[IKFilterRows alloc] initWithFilters:filters categories:categories versions:versions];
 		_completion = [completion copy];
 	}
 
@@ -31,8 +31,8 @@
 - (void)viewDidLoad {
 	[super viewDidLoad];
 
-	[IKModernTheme setNavigationTitle:IKText(@"Категории") forViewController:self];
-	self.navigationItem.rightBarButtonItem = [IKModernTheme flatBarButtonWithTitle:IKText(@"Закрыть")
+	[IKModernTheme setNavigationTitle:IKText(@"Фильтры") forViewController:self];
+	self.navigationItem.rightBarButtonItem = [IKModernTheme flatBarButtonWithTitle:IKText(@"Готово")
 																			target:self
 																			action:@selector(closeTapped:)];
 
@@ -46,12 +46,8 @@
 	[self.view addSubview:self.tableView];
 }
 
-- (NSString *)categoryAtRow:(NSInteger)row {
-	return row == 0 ? nil : [self.categories objectAtIndex:(NSUInteger)row - 1];
-}
-
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-	return (NSInteger)self.categories.count + 1;
+	return self.rows.count;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -67,30 +63,29 @@
 										   reuseIdentifier:identifier];
 	}
 
-	NSString *category = [self categoryAtRow:indexPath.row];
-	BOOL selected = category == nil ? self.selectedCategory.length == 0
-									: [category isEqualToString:self.selectedCategory];
-	[cell configureWithTitle:category.length > 0 ? category : IKText(@"Все категории")
-					   value:nil
-					checked:selected
-				   chevron:NO];
+	NSString *title = [self.rows titleAtRow:indexPath.row];
+	BOOL selected = [self.rows checkedAtRow:indexPath.row];
+	[cell configureWithTitle:title value:nil checked:selected chevron:NO];
+	cell.accessibilityLabel = title;
+	cell.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
 	return cell;
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
 	[tableView deselectRowAtIndexPath:indexPath animated:YES];
 
-	NSString *category = [self categoryAtRow:indexPath.row];
-	void (^completion)(NSString *) = self.completion;
-	[self dismissViewControllerAnimated:YES completion:^{
-		if (completion != nil) {
-			completion(category);
-		}
-	}];
+	[self.rows selectRow:indexPath.row];
+	[tableView reloadData];
+	[tableView scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]
+					atScrollPosition:UITableViewScrollPositionTop animated:NO];
 }
 
 - (void)closeTapped:(id)sender {
-	[self dismissViewControllerAnimated:YES completion:nil];
+	void (^completion)(IKCatalogFilters *) = self.completion;
+	IKCatalogFilters *filters = self.rows.filters;
+	[self dismissViewControllerAnimated:YES completion:^{
+		if (completion) completion(filters);
+	}];
 }
 
 @end

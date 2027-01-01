@@ -5,6 +5,7 @@
 #import "Backend/IKAPIClient.h"
 #import "IKCategoryPickerViewController.h"
 #import "Models/IKAppItem.h"
+#import "Models/IKCatalogFilters.h"
 #import "UI/Common/IKActivityHUD.h"
 #import "UI/Common/IKAppCell.h"
 #import "UI/Common/IKListFooterView.h"
@@ -21,7 +22,8 @@
 @property (nonatomic, strong) IKListFooterView *footerView;
 @property (nonatomic, strong) IKRefreshControl *refreshControl;
 @property (nonatomic, copy) NSArray *categories;
-@property (nonatomic, copy) NSString *selectedCategory;
+@property (nonatomic, copy) NSArray *versions;
+@property (nonatomic, strong) IKCatalogFilters *filters;
 @property (nonatomic, strong) NSError *loadError;
 @property (nonatomic, assign) NSInteger page;
 @property (nonatomic, assign) BOOL hasMore;
@@ -36,6 +38,7 @@
 	self = [super init];
 	if (self) {
 		_kind = kind;
+		_filters = [[IKCatalogFilters alloc] init];
 		_items = [NSMutableArray array];
 		_page = 1;
 		_hasMore = YES;
@@ -49,7 +52,7 @@
 
 	[IKTheme setNavigationTitle:[self screenTitle] forViewController:self];
 
-	self.navigationItem.rightBarButtonItem = [IKTheme barButtonItemWithTitle:IKText(@"Категории")
+	self.navigationItem.rightBarButtonItem = [IKTheme barButtonItemWithTitle:IKText(@"Фильтры")
 																   iconName:@"categories"
 																	 target:self
 																	 action:@selector(categoriesTapped:)];
@@ -138,7 +141,7 @@
 	__weak IKCatalogViewController *weakSelf = self;
 
 	[[IKAPIClient sharedClient] fetchAppsOfType:[self appType]
-									   category:self.selectedCategory
+									   filters:self.filters
 										 search:nil
 										   page:page
 									 completion:^(NSArray *apps, BOOL hasMore, NSError *error) {
@@ -202,11 +205,11 @@
 		return;
 	}
 
-	IKActivityHUD *hud = [IKActivityHUD showInView:self.view text:IKText(@"Категории…")];
+	IKActivityHUD *hud = [IKActivityHUD showInView:self.view text:IKText(@"Фильтры…")];
 	__weak IKCatalogViewController *weakSelf = self;
 
-	[[IKAPIClient sharedClient] fetchCategoriesForType:[self appType]
-											completion:^(NSArray *categories, NSError *error) {
+	[[IKAPIClient sharedClient] fetchFiltersForType:[self appType]
+											completion:^(NSArray *categories, NSArray *versions, NSError *error) {
 		IKCatalogViewController *strongSelf = weakSelf;
 		[hud hide];
 
@@ -215,7 +218,7 @@
 		}
 
 		if (categories == nil) {
-			UIAlertView *alert = [[UIAlertView alloc] initWithTitle:IKText(@"Категории")
+			UIAlertView *alert = [[UIAlertView alloc] initWithTitle:IKText(@"Фильтры")
 															message:[error localizedDescription]
 														   delegate:nil
 												  cancelButtonTitle:IKText(@"Закрыть")
@@ -225,6 +228,7 @@
 		}
 
 		strongSelf.categories = categories;
+		strongSelf.versions = versions;
 		[strongSelf presentCategoryPicker];
 	}];
 }
@@ -233,16 +237,16 @@
 	__weak IKCatalogViewController *weakSelf = self;
 	IKCategoryPickerViewController *picker =
 		[[IKCategoryPickerViewController alloc] initWithCategories:self.categories
-												  selectedCategory:self.selectedCategory
-														completion:^(NSString *category) {
+														versions:self.versions
+														 filters:self.filters
+													  completion:^(IKCatalogFilters *filters) {
 		IKCatalogViewController *strongSelf = weakSelf;
 		if (strongSelf == nil) {
 			return;
 		}
 
-		strongSelf.selectedCategory = category;
-		strongSelf.navigationItem.prompt = category.length > 0 ?
-			[NSString stringWithFormat:IKText(@"Категория: %@"), category] : nil;
+		strongSelf.filters = filters;
+		strongSelf.navigationItem.prompt = filters.summary;
 		[strongSelf loadFirstPage];
 	}];
 

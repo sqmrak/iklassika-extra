@@ -13,6 +13,7 @@
 #import "IKModernMessageCell.h"
 #import "IKModernTheme.h"
 #import "Models/IKAppItem.h"
+#import "Models/IKCatalogFilters.h"
 #import "UI/Common/IKActivityHUD.h"
 #import "UI/Common/IKDialog.h"
 #import "UI/Common/IKListFooterView.h"
@@ -32,7 +33,8 @@
 @property (nonatomic, strong) IKListFooterView *footerView;
 @property (nonatomic, strong) IKRefreshControl *refreshControl;
 @property (nonatomic, copy) NSArray *categories;
-@property (nonatomic, copy) NSString *selectedCategory;
+@property (nonatomic, copy) NSArray *versions;
+@property (nonatomic, strong) IKCatalogFilters *filters;
 
 @end
 
@@ -42,6 +44,7 @@
 	self = [super initWithNibName:nil bundle:nil];
 	if (self) {
 		_kind = kind;
+		_filters = [[IKCatalogFilters alloc] init];
 	}
 
 	return self;
@@ -98,7 +101,7 @@
 			return;
 		}
 		[[IKAPIClient sharedClient] fetchAppsOfType:[strongSelf appType]
-										   category:strongSelf.selectedCategory
+										   filters:strongSelf.filters
 											 search:nil
 											   page:page
 										 completion:completion];
@@ -117,12 +120,12 @@
 	CGFloat left = [IKModernTheme columnOriginForContainerWidth:width] + [IKModernTheme margin];
 	CGFloat buttonWidth = MAX(0.0f, [IKModernTheme columnWidthForContainerWidth:width]
 							  - 2.0f * [IKModernTheme margin]);
-	self.categoryButton.frame = CGRectMake(left, 9.0f, buttonWidth, 38.0f);
+	self.categoryButton.frame = CGRectMake(left, 6.0f, buttonWidth, 44.0f);
 }
 
 - (void)updateCategoryButton {
-	NSString *name = self.selectedCategory.length > 0 ? self.selectedCategory : IKText(@"Все категории");
-	[self.categoryButton setTitle:[NSString stringWithFormat:@"%@  ▾", name]
+	NSString *name = self.filters.summary;
+	[self.categoryButton setTitle:[NSString stringWithFormat:@"%@  ·  %@  ▾", IKText(@"Фильтры"), name]
 						 forState:UIControlStateNormal];
 }
 
@@ -163,10 +166,10 @@
 		return;
 	}
 
-	IKActivityHUD *hud = [IKActivityHUD showInView:self.view text:IKText(@"Категории…")];
+	IKActivityHUD *hud = [IKActivityHUD showInView:self.view text:IKText(@"Фильтры…")];
 	__weak IKModernCatalogViewController *weakSelf = self;
-	[[IKAPIClient sharedClient] fetchCategoriesForType:[self appType]
-											completion:^(NSArray *categories, NSError *error) {
+	[[IKAPIClient sharedClient] fetchFiltersForType:[self appType]
+											completion:^(NSArray *categories, NSArray *versions, NSError *error) {
 		IKModernCatalogViewController *strongSelf = weakSelf;
 		[hud hide];
 		if (strongSelf == nil) {
@@ -174,7 +177,7 @@
 		}
 
 		if (categories == nil) {
-			[IKDialog showTitle:IKText(@"Категории")
+			[IKDialog showTitle:IKText(@"Фильтры")
 						message:[error localizedDescription]
 						buttons:nil
 					cancelTitle:IKText(@"Закрыть")
@@ -183,6 +186,7 @@
 		}
 
 		strongSelf.categories = categories;
+		strongSelf.versions = versions;
 		[strongSelf presentCategoryPicker];
 	}];
 }
@@ -191,14 +195,15 @@
 	__weak IKModernCatalogViewController *weakSelf = self;
 	IKModernCategoryPickerViewController *picker =
 		[[IKModernCategoryPickerViewController alloc] initWithCategories:self.categories
-														 selectedCategory:self.selectedCategory
-															   completion:^(NSString *category) {
+														versions:self.versions
+														 filters:self.filters
+													  completion:^(IKCatalogFilters *filters) {
 		IKModernCatalogViewController *strongSelf = weakSelf;
 		if (strongSelf == nil) {
 			return;
 		}
 
-		strongSelf.selectedCategory = category;
+		strongSelf.filters = filters;
 		[strongSelf updateCategoryButton];
 		[strongSelf.pager reload];
 	}];

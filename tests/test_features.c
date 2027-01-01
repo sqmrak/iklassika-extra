@@ -42,7 +42,10 @@ static void test_site(void) {
 	assert(!ik_site_cards(html, length, "<h2>Missing</h2>", "<h2", cards, 4, &found) && !found);
 	for (size_t cut = 0; cut < length; cut++) ik_site_cards(html, cut, "<h2>Top</h2>", "<h2", cards, 4, &found);
 	char names[2][IK_SITE_CATEGORY_MAX];
-	assert(ik_site_categories(html, length, names, 2) == 1 && !strcmp(names[0], "RPG"));
+	const char *ios = "<select name=\"ios_version\"><option value=\"\"><option value=\"5\"><option value=\"26\"></select>";
+	assert(ik_site_options(ios, strlen(ios), 1, names, 2) == 2 && !strcmp(names[1], "26"));
+	assert(!ik_site_options(ios, strlen(ios) - 1, 1, names, 2));
+	assert(ik_site_options(html, length, 0, names, 2) == 1 && !strcmp(names[0], "RPG"));
 	static ik_comment comment;
 	const char *next = ik_site_comment(html, html + length, &comment);
 	assert(next && comment.identifier == 5 && !strcmp(comment.login, "user") && !strcmp(comment.text, "a < b"));

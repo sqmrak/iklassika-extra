@@ -105,7 +105,7 @@ static CGFloat const IKModernSearchBarHeight = 56.0f;
 			return;
 		}
 		[[IKAPIClient sharedClient] fetchAppsOfType:nil
-										   category:nil
+										   filters:nil
 											 search:strongSelf.currentQuery
 											   page:page
 										 completion:completion];

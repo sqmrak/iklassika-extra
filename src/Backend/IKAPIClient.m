@@ -8,6 +8,7 @@
 #import "Core/IKEnvironment.h"
 #import "Core/IKURL.h"
 #import "Models/IKAppItem.h"
+#import "Models/IKCatalogFilters.h"
 #import "Models/IKCollection.h"
 #import "Models/IKSlide.h"
 
@@ -115,15 +116,19 @@ static NSArray *IKCards(NSData *data, NSString *begin, NSString *end) {
 #pragma mark - Public requests
 
 - (void)fetchAppsOfType:(NSString *)appType
-			   category:(NSString *)category
+			   filters:(IKCatalogFilters *)filters
 				 search:(NSString *)search
 				   page:(NSInteger)page
 			 completion:(void (^)(NSArray *, BOOL, NSError *))completion {
-	NSMutableString *path = [NSMutableString stringWithFormat:
-		@"catalog.php?ios_version=%ld&show_compatible=1&page=%ld",
-		(long)[IKEnvironment iOSMajorVersion], (long)page];
+	if (!filters) filters = [[IKCatalogFilters alloc] init];
+	NSMutableString *path = [NSMutableString stringWithFormat:@"catalog.php?page=%ld", (long)page];
+	if (filters.ios) {
+		[path appendFormat:@"&ios_version=%ld", (long)filters.ios];
+		if (filters.compatible) [path appendString:@"&show_compatible=1"];
+	}
+	if (filters.only64Bit) [path appendString:@"&bit_64=1"];
 	if (appType.length) [path appendFormat:@"&type=%@", [self siteType:appType]];
-	if (category.length) [path appendFormat:@"&category=%@", IKPercentEscape(category)];
+	if (filters.category.length) [path appendFormat:@"&category=%@", IKPercentEscape(filters.category)];
 	if (search.length) [path appendFormat:@"&search=%@", IKPercentEscape(search)];
 
 	[self readPage:path parse:^(NSData *data, NSError *failure) {
@@ -168,19 +173,27 @@ static NSArray *IKCards(NSData *data, NSString *begin, NSString *end) {
 	[self fetchHomeSection:IKAppsHeading completion:completion];
 }
 
-- (void)fetchCategoriesForType:(NSString *)appType
-					completion:(void (^)(NSArray *, NSError *))completion {
+static NSArray *IKFilterOptions(NSData *data, BOOL versions) {
+	char names[64][IK_SITE_CATEGORY_MAX];
+	size_t count = ik_site_options(data.bytes, data.length, versions, names, 64);
+	NSMutableArray *options = [NSMutableArray array];
+	for (size_t i = 0; i < count; i++) {
+		NSString *name = [NSString stringWithUTF8String:names[i]];
+		if (!name.length) continue;
+		if (versions && (name.integerValue <= 0 || ![name isEqual:@(name.integerValue).stringValue])) continue;
+		[options addObject:name];
+	}
+	return options;
+}
+
+- (void)fetchFiltersForType:(NSString *)appType
+					completion:(void (^)(NSArray *, NSArray *, NSError *))completion {
 	[self readPage:[@"catalog.php?type=" stringByAppendingString:[self siteType:appType]] parse:^(NSData *data, NSError *failure) {
-		char names[64][IK_SITE_CATEGORY_MAX];
-		size_t count = ik_site_categories(data.bytes, data.length, names, 64);
-		NSMutableArray *categories = [NSMutableArray array];
-		for (size_t i = 0; i < count; i++) {
-			NSString *name = [NSString stringWithUTF8String:names[i]];
-			if (name.length) [categories addObject:name];
-		}
-		NSError *error = categories.count ? nil : failure ?: [self malformedResponseError];
+		NSArray *categories = IKFilterOptions(data, NO);
+		NSArray *versions = IKFilterOptions(data, YES);
+		NSError *error = categories.count && versions.count ? nil : failure ?: [self malformedResponseError];
 		dispatch_async(dispatch_get_main_queue(), ^{
-			if (completion) completion(error ? nil : categories, error);
+			if (completion) completion(error ? nil : categories, versions, error);
 		});
 	}];
 }

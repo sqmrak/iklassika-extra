@@ -1,3 +1,4 @@
+#import "UI/Common/IKFilterRows.h"
 #import "UI/Common/IKSectionHeaderView.h"
 #import "Core/IKLanguage.h"
 #import "IKCategoryPickerViewController.h"
@@ -6,9 +7,8 @@
 
 @interface IKCategoryPickerViewController ()
 
-@property (nonatomic, copy) NSArray *categories;
-@property (nonatomic, copy) NSString *selectedCategory;
-@property (nonatomic, copy) void (^completion)(NSString *);
+@property (nonatomic, strong) IKFilterRows *rows;
+@property (nonatomic, copy) void (^completion)(IKCatalogFilters *);
 @property (nonatomic, strong) UITableView *tableView;
 
 @end
@@ -16,12 +16,12 @@
 @implementation IKCategoryPickerViewController
 
 - (id)initWithCategories:(NSArray *)categories
-		selectedCategory:(NSString *)selectedCategory
-			  completion:(void (^)(NSString *))completion {
+				versions:(NSArray *)versions
+				 filters:(IKCatalogFilters *)filters
+			  completion:(void (^)(IKCatalogFilters *))completion {
 	self = [super init];
 	if (self) {
-		_categories = [categories copy];
-		_selectedCategory = [selectedCategory copy];
+		_rows = [[IKFilterRows alloc] initWithFilters:filters categories:categories versions:versions];
 		_completion = [completion copy];
 	}
 
@@ -31,7 +31,7 @@
 - (void)viewDidLoad {
 	[super viewDidLoad];
 
-	[IKTheme setNavigationTitle:IKText(@"Категории") forViewController:self];
+	[IKTheme setNavigationTitle:IKText(@"Фильтры") forViewController:self];
 	self.navigationItem.rightBarButtonItem = [IKTheme doneItemForTarget:self action:@selector(closeTapped:)];
 
 	self.tableView = [[UITableView alloc] initWithFrame:self.view.bounds
@@ -63,14 +63,6 @@
 	return UIInterfaceOrientationMaskPortrait;
 }
 
-- (NSString *)categoryAtIndexPath:(NSIndexPath *)indexPath {
-	if (indexPath.row == 0) {
-		return nil;
-	}
-
-	return [self.categories objectAtIndex:indexPath.row - 1];
-}
-
 #pragma mark - UITableViewDataSource
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
@@ -78,7 +70,7 @@
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-	return self.categories.count + 1;
+	return self.rows.count;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
@@ -87,7 +79,7 @@
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-	return IKText(@"Фильтр по категории");
+	return IKText(@"Фильтры");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView
@@ -101,13 +93,12 @@
 		cell.textLabel.font = [UIFont systemFontOfSize:15.0f];
 	}
 
-	NSString *category = [self categoryAtIndexPath:indexPath];
-	cell.textLabel.text = category != nil ? category : IKText(@"Все категории");
-
-	BOOL selected = (category == nil && self.selectedCategory.length == 0) ||
-					(category != nil && [category isEqualToString:self.selectedCategory]);
+	NSString *title = [self.rows titleAtRow:indexPath.row];
+	BOOL selected = [self.rows checkedAtRow:indexPath.row];
+	cell.textLabel.text = title;
 	cell.accessoryType = selected ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
-
+	cell.accessibilityLabel = title;
+	cell.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
 	return cell;
 }
 
@@ -116,18 +107,18 @@
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
 	[tableView deselectRowAtIndexPath:indexPath animated:YES];
 
-	NSString *category = [self categoryAtIndexPath:indexPath];
-	if (self.completion != nil) {
-		self.completion(category);
-	}
-
-	[self dismissViewControllerAnimated:YES completion:nil];
+	[self.rows selectRow:indexPath.row];
+	[tableView reloadData];
+	[tableView scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]
+					atScrollPosition:UITableViewScrollPositionTop animated:NO];
 }
 
-#pragma mark - Actions
-
 - (void)closeTapped:(id)sender {
-	[self dismissViewControllerAnimated:YES completion:nil];
+	void (^completion)(IKCatalogFilters *) = self.completion;
+	IKCatalogFilters *filters = self.rows.filters;
+	[self dismissViewControllerAnimated:YES completion:^{
+		if (completion) completion(filters);
+	}];
 }
 
 @end
