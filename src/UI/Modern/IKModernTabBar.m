@@ -3,6 +3,7 @@
 #import "IKModernTabBar.h"
 
 #import "IKModernTheme.h"
+#import "UI/Common/IKProgress.h"
 
 @interface IKModernTabItemControl : UIControl
 
@@ -24,35 +25,44 @@
 		if ([IKDesign isExpressive]) {
 			_indicator = [[UIView alloc] initWithFrame:CGRectZero];
 			_indicator.userInteractionEnabled = NO;
-			_indicator.backgroundColor = [IKModernTheme surfaceColor];
+			_indicator.backgroundColor = [IKModernTheme navigationIndicator];
 			_indicator.layer.cornerRadius = 16;
 			_indicator.alpha = 0;
 			[self addSubview:_indicator];
 		}
-		_normalIcon = [IKModernTheme tintedIconNamed:icon color:[IKModernTheme tertiaryTextColor]];
-		_selectedIcon = [IKModernTheme tintedIconNamed:icon color:[IKModernTheme accentColor]];
+		UIColor *inactive = _indicator ? [IKModernTheme secondaryTextColor] : [IKModernTheme tertiaryTextColor];
+		_normalIcon = [IKModernTheme tintedIconNamed:icon color:inactive];
+		_selectedIcon = [IKModernTheme tintedIconNamed:icon color:_indicator ? [IKModernTheme navigationSelectedIcon] : [IKModernTheme accentColor]];
 
 		_iconView = [[UIImageView alloc] initWithImage:_normalIcon];
-		_iconView.contentMode = UIViewContentModeCenter;
+		_iconView.contentMode = _indicator ? UIViewContentModeScaleAspectFit : UIViewContentModeCenter;
 		[self addSubview:_iconView];
 
 		_titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
 		_titleLabel.backgroundColor = [UIColor clearColor];
-		_titleLabel.font = [IKModernTheme mediumFontOfSize:10.0f];
+		_titleLabel.font = [IKModernTheme mediumFontOfSize:_indicator ? 12 : 10];
 		_titleLabel.textAlignment = NSTextAlignmentCenter;
 		_titleLabel.text = title;
-		_titleLabel.textColor = [IKModernTheme tertiaryTextColor];
+		_titleLabel.textColor = inactive;
+		_titleLabel.adjustsFontSizeToFitWidth = _indicator != nil;
 		[self addSubview:_titleLabel];
 	}
 
 	return self;
 }
 
+- (void)setHighlighted:(BOOL)highlighted {
+	[super setHighlighted:highlighted];
+	if (!self.indicator) return;
+	self.iconView.alpha = highlighted ? 0.65f : 1;
+	self.titleLabel.alpha = self.iconView.alpha;
+}
+
 - (void)setSelected:(BOOL)selected {
 	[super setSelected:selected];
 	self.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
 	if (self.indicator) {
-		[UIView animateWithDuration:self.window ? 0.23 : 0 delay:0
+		[UIView animateWithDuration:self.window && !IKReduceMotion() ? 0.2 : 0 delay:0
 			options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction
 			animations:^{
 				self.indicator.alpha = selected ? 1 : 0;
@@ -61,7 +71,12 @@
 	}
 
 	self.iconView.image = selected ? self.selectedIcon : self.normalIcon;
-	self.titleLabel.textColor = selected ? [IKModernTheme accentColor] : [IKModernTheme tertiaryTextColor];
+	if (self.indicator) {
+		self.titleLabel.textColor = selected ? [IKModernTheme navigationSelectedLabel] : [IKModernTheme secondaryTextColor];
+		self.titleLabel.font = selected ? [IKModernTheme boldFontOfSize:12] : [IKModernTheme mediumFontOfSize:12];
+	} else {
+		self.titleLabel.textColor = selected ? [IKModernTheme accentColor] : [IKModernTheme tertiaryTextColor];
+	}
 }
 
 - (void)layoutSubviews {
@@ -69,10 +84,10 @@
 
 	CGFloat width = CGRectGetWidth(self.bounds);
 	if (self.indicator) {
-		self.indicator.bounds = CGRectMake(0, 0, MIN(64, MAX(0, width - 6)), 32);
+		self.indicator.bounds = CGRectMake(0, 0, MIN(56, MAX(0, width - 6)), 32);
 		self.indicator.center = CGPointMake(width / 2, 22);
-		self.iconView.frame = CGRectMake(0, 7, width, 30);
-		self.titleLabel.frame = CGRectMake(0, 40, width, 16);
+		self.iconView.frame = CGRectMake(floorf((width - 24) / 2), 10, 24, 24);
+		self.titleLabel.frame = CGRectMake(2, 42, width - 4, 16);
 		return;
 	}
 	self.iconView.frame = CGRectMake(0.0f, 3.0f, width, 30.0f);
@@ -91,15 +106,16 @@
 @implementation IKModernTabBar
 
 + (CGFloat)height {
-	return [IKDesign isExpressive] ? 62 : 49;
+	return [IKDesign isExpressive] ? 64 : 49;
 }
 
 - (id)initWithItems:(NSArray *)items {
 	self = [super initWithFrame:CGRectZero];
 	if (self) {
-		self.backgroundColor = [IKModernTheme backgroundColor];
+		self.backgroundColor = [IKDesign isExpressive] ? [IKModernTheme navigationBarSurface] : [IKModernTheme backgroundColor];
 
 		_topLine = [[UIView alloc] initWithFrame:CGRectZero];
+		_topLine.hidden = [IKDesign isExpressive];
 		_topLine.backgroundColor = [[IKModernTheme tertiaryTextColor]
 									colorWithAlphaComponent:[IKModernTheme isDark] ? 0.28f : 0.16f];
 		[self addSubview:_topLine];
@@ -149,10 +165,11 @@
 		return;
 	}
 
-	CGFloat itemWidth = floorf(width / (CGFloat)count);
+	CGFloat span = [IKDesign isExpressive] ? MIN(width, 600) : width;
+	CGFloat itemWidth = floorf(span / (CGFloat)count);
 	for (NSUInteger index = 0; index < count; index++) {
 		UIControl *control = [self.controls objectAtIndex:index];
-		control.frame = CGRectMake(itemWidth * (CGFloat)index, 0.0f, itemWidth, height);
+		control.frame = CGRectMake(floorf((width - span) / 2) + itemWidth * (CGFloat)index, 0.0f, itemWidth, height);
 	}
 }
 

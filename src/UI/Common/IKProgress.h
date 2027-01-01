@@ -1,5 +1,7 @@
 #import <UIKit/UIKit.h>
 
+BOOL IKReduceMotion(void);
+
 @interface IKSpinner : UIView
 - (instancetype)initWithLargeStyle:(BOOL)large;
 - (void)startAnimating;

@@ -4,7 +4,7 @@
 #import <QuartzCore/QuartzCore.h>
 #include <dlfcn.h>
 
-static BOOL IKReduceMotion(void) {
+BOOL IKReduceMotion(void) {
 	BOOL (*reduced)(void) = dlsym(RTLD_DEFAULT, "UIAccessibilityIsReduceMotionEnabled");
 	return reduced && reduced();
 }
