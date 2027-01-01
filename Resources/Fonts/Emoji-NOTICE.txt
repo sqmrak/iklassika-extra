@@ -1,0 +1,11 @@
+Twemoji graphics by Twitter, Inc. and other contributors
+https://github.com/jdecked/twemoji
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+The 72px images were converted to lossless WebP and indexed in assets/emoji.pack.
+
+The 19 Unicode 18.0 images are Noto Emoji 3D, Copyright Google LLC,
+from the Exteria pack, resized to 56px. Apache License 2.0 (Apache-2.0.txt).
+The build converts both sets to PNG for iOS 5.
+
+Unicode emoji data, Copyright Unicode, Inc., https://www.unicode.org/terms_of_use.html
+WebP decoder, Copyright Google Inc., BSD license, third_party/libwebp/COPYING.

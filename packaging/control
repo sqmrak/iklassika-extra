@@ -1,0 +1,9 @@
+Package: ru.iklassika.extra
+Name: iKlassika
+Version: 1.0.0-stable
+Architecture: iphoneos-arm
+Maintainer: sqmrak
+Author: sqmrak
+Section: Applications
+Depends: firmware (>= 5.0)
+Description: Native iklassika.ru catalog for iOS

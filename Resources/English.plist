@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@
+HTTP %ld · %.0f мс
+Транспорт: %@
+Получено: %lu байт</key>
+	<string>%@\nHTTP %ld · %.0f ms\nTransport: %@\nReceived: %lu bytes</string>
+	<key>%@ (версия %@)</key>
+	<string>%@ (version %@)</string>
+	<key>DEB скачан</key>
+	<string>DEB downloaded</string>
+	<key>DEB скачан. Подтвердите установку в менеджере пакетов.</key>
+	<string>DEB downloaded. Confirm installation in the package manager.</string>
+	<key>Dev mode выключен.</key>
+	<string>Developer mode disabled.</string>
+	<key>libcurl: %@
+%@
+HTTP %ld · %.0f мс
+Получено: %lu байт</key>
+	<string>libcurl: %@\n%@\nHTTP %ld · %.0f ms\nReceived: %lu bytes</string>
+	<key>«%@» установлено.</key>
+	<string>“%@” installed.</string>
+	<key>Автор</key>
+	<string>Author</string>
+	<key>Архитектура</key>
+	<string>Architecture</string>
+	<key>Без названия</key>
+	<string>Untitled</string>
+	<key>В очереди</key>
+	<string>Queued</string>
+	<key>В подборке нет приложений</key>
+	<string>No apps in this collection</string>
+	<key>В подборке пока пусто</key>
+	<string>This collection is empty</string>
+	<key>ВЕРСИЯ</key>
+	<string>VERSION</string>
+	<key>Версии</key>
+	<string>Versions</string>
+	<key>Версия</key>
+	<string>Version</string>
+	<key>Версия %@</key>
+	<string>Version %@</string>
+	<key>Версия %@ · %@</key>
+	<string>Version %@ · %@</string>
+	<key>Вкл.</key>
+	<string>On</string>
+	<key>Включён</key>
+	<string>Enabled</string>
+	<key>Все категории</key>
+	<string>All categories</string>
+	<key>Выберите версию</key>
+	<string>Choose a version</string>
+	<key>Выберите версию для установки</key>
+	<string>Choose a version to install</string>
+	<key>Выкл.</key>
+	<string>Off</string>
+	<key>Выключен</key>
+	<string>Disabled</string>
+	<key>Выключить dev mode</key>
+	<string>Disable developer mode</string>
+	<key>Главная</key>
+	<string>Home</string>
+	<key>Голубой</key>
+	<string>Sky blue</string>
+	<key>Готово</key>
+	<string>Done</string>
+	<key>Готово.</key>
+	<string>Done.</string>
+	<key>Диагностика</key>
+	<string>Diagnostics</string>
+	<key>Файл этой версии недоступен на сайте iKlassika. Попробуйте другую версию или повторите позже.</key>
+	<string>This version is unavailable on iKlassika. Try another version or check again later.</string>
+	<key>Для установки нужна корректная ссылка HTTPS.</key>
+	<string>Installation requires a valid HTTPS link.</string>
+	<key>Дополнительное описание</key>
+	<string>Additional details</string>
+	<key>Ещё</key>
+	<string>More</string>
+	<key>Ещё комментарии</key>
+	<string>More comments</string>
+	<key>Жёлтый</key>
+	<string>Yellow</string>
+	<key>Загрузка · %.0f%%</key>
+	<string>Downloading · %.0f%%</string>
+	<key>Загрузка описания…</key>
+	<string>Loading description…</string>
+	<key>Загрузка…</key>
+	<string>Loading…</string>
+	<key>Загрузок пока нет</key>
+	<string>No downloads yet</string>
+	<key>Закрыть</key>
+	<string>Close</string>
+	<key>Здесь пока пусто</key>
+	<string>Nothing here yet</string>
+	<key>Зелёный</key>
+	<string>Green</string>
+	<key>Игровые подборки</key>
+	<string>Game collections</string>
+	<key>Игры</key>
+	<string>Games</string>
+	<key>Игры дня</key>
+	<string>Games of the day</string>
+	<key>Индиго</key>
+	<string>Indigo</string>
+	<key>Категории</key>
+	<string>Categories</string>
+	<key>Категории…</key>
+	<string>Categories…</string>
+	<key>Категория</key>
+	<string>Category</string>
+	<key>Категория: %@</key>
+	<string>Category: %@</string>
+	<key>Классическая</key>
+	<string>Classic</string>
+	<key>Комментарии</key>
+	<string>Comments</string>
+	<key>Комментарии · %lu</key>
+	<string>Comments · %lu</string>
+	<key>Красный</key>
+	<string>Red</string>
+	<key>Кэш</key>
+	<string>Cache</string>
+	<key>Кэш изображений очищен.</key>
+	<string>Image cache cleared.</string>
+	<key>На странице нет слайдера</key>
+	<string>No slider on this page</string>
+	<key>На странице нет слайдов</key>
+	<string>No slides on this page</string>
+	<key>Нажмите, чтобы повторить.</key>
+	<string>Tap to retry.</string>
+	<key>Назад</key>
+	<string>Back</string>
+	<key>Настройки</key>
+	<string>Settings</string>
+	<key>Насыщенность</key>
+	<string>Saturation</string>
+	<key>Нативный неофициальный клиент iKlassika.</key>
+	<string>An unofficial native iKlassika client.</string>
+	<key>Не выбрано приложение.</key>
+	<string>No app selected.</string>
+	<key>Не удалось загрузить</key>
+	<string>Could not load</string>
+	<key>Не удалось загрузить раздел</key>
+	<string>Could not load this section</string>
+	<key>Не удалось загрузить. Нажмите, чтобы повторить.</key>
+	<string>Could not load. Tap to retry.</string>
+	<key>Не удалось инициализировать libcurl</key>
+	<string>Could not initialize libcurl</string>
+	<key>Не удалось открыть ссылку</key>
+	<string>Could not open the link</string>
+	<key>Не удалось подготовить каталог для загрузки.</key>
+	<string>Could not prepare the download directory.</string>
+	<key>Не удалось получить версии</key>
+	<string>Could not load versions</string>
+	<key>Не удалось скачать пакет: %@</key>
+	<string>Could not download the package: %@</string>
+	<key>Не удалось создать файл</key>
+	<string>Could not create the file</string>
+	<key>Не удалось создать файл: %@</key>
+	<string>Could not create the file: %@</string>
+	<key>Не удалось сохранить язык</key>
+	<string>Could not save language preference</string>
+	<key>Не удалось установить приложение.</key>
+	<string>Could not install the app.</string>
+	<key>Не удалось установить: %@</key>
+	<string>Installation failed: %@</string>
+	<key>Неизвестная ошибка</key>
+	<string>Unknown error</string>
+	<key>Некорректный ответ сайта</key>
+	<string>Invalid site response</string>
+	<key>Нет данных</key>
+	<string>No data</string>
+	<key>Нет комментариев</key>
+	<string>No comments</string>
+	<key>Ничего не найдено</key>
+	<string>No results</string>
+	<key>О приложении</key>
+	<string>About</string>
+	<key>Обновление…</key>
+	<string>Refreshing…</string>
+	<key>Общие данные</key>
+	<string>Overview</string>
+	<key>Описание</key>
+	<string>Description</string>
+	<key>Описание отсутствует</key>
+	<string>No description</string>
+	<key>Описание отсутствует.</key>
+	<string>No description available.</string>
+	<key>Оранжевый</key>
+	<string>Orange</string>
+	<key>Откройте файл в менеджере пакетов:
+%@</key>
+	<string>Open the file in your package manager:\n%@</string>
+	<key>Отмена</key>
+	<string>Cancel</string>
+	<key>Отпустите для обновления</key>
+	<string>Release to refresh</string>
+	<key>Оттенок</key>
+	<string>Hue</string>
+	<key>Оформление</key>
+	<string>Appearance</string>
+	<key>Очередь загрузок</key>
+	<string>Download queue</string>
+	<key>Очистить</key>
+	<string>Clear</string>
+	<key>Очистить кэш</key>
+	<string>Clear cache</string>
+	<key>Очистить поиск</key>
+	<string>Clear search</string>
+	<key>Ошибка</key>
+	<string>Error</string>
+	<key>Ошибка установки</key>
+	<string>Installation error</string>
+	<key>Ошибка: %@</key>
+	<string>Error: %@</string>
+	<key>Палитра</key>
+	<string>Palette</string>
+	<key>Повторить</key>
+	<string>Retry</string>
+	<key>Повторить загрузку</key>
+	<string>Retry download</string>
+	<key>Поиск</key>
+	<string>Search</string>
+	<key>Поиск игр и программ</key>
+	<string>Search games and apps</string>
+	<key>Поиск…</key>
+	<string>Searching…</string>
+	<key>Популярное за неделю</key>
+	<string>Popular this week</string>
+	<key>Потяните для обновления</key>
+	<string>Pull to refresh</string>
+	<key>Приложение</key>
+	<string>Application</string>
+	<key>Приложения</key>
+	<string>Apps</string>
+	<key>Приложения дня</key>
+	<string>Apps of the day</string>
+	<key>Программы</key>
+	<string>Apps</string>
+	<key>Просмотров</key>
+	<string>Views</string>
+	<key>РАЗМЕР</key>
+	<string>SIZE</string>
+	<key>Размер</key>
+	<string>Size</string>
+	<key>Разработчики</key>
+	<string>Developers</string>
+	<key>Режим разработчика</key>
+	<string>Developer mode</string>
+	<key>Рейтинг</key>
+	<string>Rating</string>
+	<key>Розовый</key>
+	<string>Pink</string>
+	<key>Сбросить цвет акцента</key>
+	<string>Reset accent color</string>
+	<key>Светлая</key>
+	<string>Light</string>
+	<key>Светлая тема</key>
+	<string>Light theme</string>
+	<key>Свой цвет</key>
+	<string>Custom color</string>
+	<key>Синий</key>
+	<string>Blue</string>
+	<key>Скачать</key>
+	<string>Download</string>
+	<key>Скачать DEB «%@»? Для установки понадобится менеджер пакетов.
+%@</key>
+	<string>Download the DEB for “%@”? Installation requires a package manager.\n%@</string>
+	<key>Скачать и установить «%@»?
+%@</key>
+	<string>Download and install “%@”?\n%@</string>
+	<key>Скачивание превысило таймаут</key>
+	<string>Download timed out</string>
+	<key>Скачиваний</key>
+	<string>Downloads</string>
+	<key>Скриншот %ld</key>
+	<string>Screenshot %ld</string>
+	<key>Скриншоты</key>
+	<string>Screenshots</string>
+	<key>Скриншоты появятся в следующем обновлении</key>
+	<string>Screenshots will be available in the next update</string>
+	<key>См. все ›</key>
+	<string>See all ›</string>
+	<key>Смотреть</key>
+	<string>View</string>
+	<key>Современная</key>
+	<string>Modern</string>
+	<key>Страница слишком большая</key>
+	<string>Page too large</string>
+	<key>ТРЕБУЕТСЯ</key>
+	<string>REQUIRES</string>
+	<key>Текущая версия</key>
+	<string>Current version</string>
+	<key>Тема</key>
+	<string>Theme</string>
+	<key>Тест сайта</key>
+	<string>Test site</string>
+	<key>Тест libcurl</key>
+	<string>Test libcurl</string>
+	<key>Топ скачиваний за день</key>
+	<string>Top downloads today</string>
+	<key>Требуется iOS</key>
+	<string>Requires iOS</string>
+	<key>Требуется iOS %@</key>
+	<string>Requires iOS %@</string>
+	<key>Тёмная</key>
+	<string>Dark</string>
+	<key>Тёмная тема</key>
+	<string>Dark theme</string>
+	<key>У нас тут неполадки.
+Проверьте интернет. Если с подключением всё в порядке, возможно, сайт временно недоступен.</key>
+	<string>Something went wrong.
+Check your internet connection. If it’s working, the site may be temporarily unavailable.</string>
+	<key>Установить</key>
+	<string>Install</string>
+	<key>Установка</key>
+	<string>Installation</string>
+	<key>Установка в фоне</key>
+	<string>Background installation</string>
+	<key>Установка…</key>
+	<string>Installing…</string>
+	<key>Установки и загрузки IPA</key>
+	<string>IPA downloads and installations</string>
+	<key>Установлено</key>
+	<string>Installed</string>
+	<key>Установщик iOS недоступен</key>
+	<string>iOS installer unavailable</string>
+	<key>Файл пуст или загружен не полностью.</key>
+	<string>The file is empty or incomplete.</string>
+	<key>Фильтр по категории</key>
+	<string>Filter by category</string>
+	<key>Фиолетовый</key>
+	<string>Purple</string>
+	<key>Формат пакета не совпадает со ссылкой.</key>
+	<string>The package format does not match the link.</string>
+	<key>Цвет HEX</key>
+	<string>HEX color</string>
+	<key>Цвет акцента</key>
+	<string>Accent color</string>
+	<key>Цвет в HEX</key>
+	<string>HEX color</string>
+	<key>Цвет и насыщенность</key>
+	<string>Hue and saturation</string>
+	<key>Чёрная</key>
+	<string>Black</string>
+	<key>Это не страница подборки</key>
+	<string>This is not a collection page</string>
+	<key>Язык</key>
+	<string>Language</string>
+	<key>Яркость</key>
+	<string>Brightness</string>
+	<key>этого приложения</key>
+	<string>this app</string>
+	<key>Открыть в…</key>
+	<string>Open in…</string>
+	<key>Скопировать путь</key>
+	<string>Copy path</string>
+	<key>Скачать DEB</key>
+	<string>Download DEB</string>
+	<key>Пакет сохранён, но ещё не установлен. Для установки откройте файл в менеджере пакетов.</key>
+	<string>The package is saved but not installed. Open the file in a package manager to install it.</string>
+	<key>«%@» уже установлено как системное приложение. Для обновления используйте менеджер пакетов. Установленная копия не изменена.</key>
+	<string>“%@” is already installed as a system app. Use a package manager to update it. The installed copy is unchanged.</string>
+	<key>Нужна iOS %@ или новее. На устройстве iOS %@. Выберите более раннюю версию приложения.</key>
+	<string>Requires iOS %@ or later. This device runs iOS %@. Choose an earlier app version.</string>
+	<key>Эта версия поддерживает iOS до %@ включительно. На устройстве iOS %@. Выберите более новую версию приложения.</key>
+	<string>This version supports up to iOS %@. This device runs iOS %@. Choose a newer app version.</string>
+	<key>Этот файл собран для другого процессора. Нужна сборка для iPhone или iPad.</key>
+	<string>This build targets a different processor. Choose an iPhone or iPad build.</string>
+	<key>Приложение 32-битное. Начиная с iOS 11 нужна 64-битная версия.</key>
+	<string>This is a 32-bit app. iOS 11 and later require a 64-bit version.</string>
+	<key>Приложение доступно только для arm64. На этом устройстве нужна версия для armv7.</key>
+	<string>This app requires arm64. Choose an armv7 build for this device.</string>
+	<key>Эта версия приложения уже установлена.</key>
+	<string>This version is already installed.</string>
+	<key>iOS не смогла проверить подпись приложения. Нужен IPA с действительной подписью для этого устройства.</key>
+	<string>iOS could not verify the app signature. Use an IPA signed for this device.</string>
+	<key>iOS отклонила установку. Проверьте совместимость приложения и подпись IPA.</key>
+	<string>iOS declined installation. Check app compatibility and the IPA signature.</string>
+	<key>нужен appsync :3</key>
+	<string>appsync needed :3</string>
+	<key>поставь любой AppSync из cydia и возвращайся</key>
+	<string>get any AppSync in cydia and come back</string>
+	<key>уже стоит, ставить</key>
+	<string>i have it, install</string>
+	<key>открыть cydia</key>
+	<string>open cydia</string>
+	<key>позже</key>
+	<string>later</string>
+	<key>cydia не открылась</key>
+	<string>cydia did not open</string>
+	<key>«%@» установлено. если это твик, сделай respring :3</key>
+	<string>«%@» installed. if it is a tweak, respring :3</string>
+</dict>
+</plist>
