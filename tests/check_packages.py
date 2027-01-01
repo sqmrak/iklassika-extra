@@ -49,7 +49,8 @@ with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(config["ipa"]["ipa"]
     assert info["CFBundleExecutable"] == "IKClient"
     assert info["MinimumOSVersion"] == "5.0" and info["UIDeviceFamily"] == [1, 2]
     assert info["CFBundleIdentifier"] == "com.iklassikaextra.app"
-    assert info["CFBundleShortVersionString"] == "1.0.0-stable"
+    assert info["CFBundleShortVersionString"] == "1.1.0-stable"
+    assert info["CFBundleVersion"] == "2"
     assert len(info["UIAppFonts"]) == 3
     for font in info["UIAppFonts"]:
         assert files[font].read_bytes()[:4] == b"\0\1\0\0"
