@@ -1,0 +1,361 @@
+# make everything outperform without waiting
+# by sqmrak
+
+# parallel incremental build of the ios client, see tools/meow
+
+default = ["ipa"]
+
+[vars]
+EMOJI = "${IK_EMOJI:-assets/emoji.pack}"
+TC = "${IK_TC:-${MEOW_TC}}"
+SDK_V7 = "${IK_SDK_V7:-${THEOS}/sdks/iPhoneOS8.1.sdk}"
+# ios 5 needs the crt1.3.1.o start file, ld64 picks it by name only with the default start files
+CRT_V7 = "${IK_CRT_V7:-${SDK_V7}/usr/lib/crt1.3.1.o}"
+DEPS = "build/deps"
+
+[slice.armv7]
+cc = "${TC}/clang"
+ar = "${TC}/llvm-ar"
+flags = ["-target", "armv7-apple-ios5.0", "-B", "${TC}", "-isysroot", "${SDK}"]
+[slice.armv7.vars]
+SDK = "${SDK_V7}"
+
+[dep.curl]
+git = "https://github.com/curl/curl.git"
+rev = "75a2079d5c28debb2eaa848ca9430f1fe0d7844c"
+
+[dep.mbedtls]
+git = "https://github.com/Mbed-TLS/mbedtls.git"
+rev = "107ea89daaefb9867ea9121002fbbdf926780e98"
+
+# mbedtls 3.6 configures through its framework submodule
+[dep.mbedtls-framework]
+git = "https://github.com/Mbed-TLS/mbedtls-framework.git"
+rev = "94599c0e3b5036e086446a51a3f79640f70f22f6"
+
+[slice.arm64]
+cc = "${TC}/clang"
+ar = "${TC}/llvm-ar"
+flags = ["-target", "arm64-apple-ios7.0", "-B", "${TC}", "-isysroot", "${SDK}"]
+[slice.arm64.vars]
+SDK = "${MEOW_SDK_ARM64}"
+
+[step.mbedtls]
+needs = ["dep-mbedtls", "dep-mbedtls-framework"]
+run = [
+  ["rm", "-rf", "${DEPS}/armv7/mbedtls-src", "${DEPS}/armv7/mbedtls"],
+  ["mkdir", "-p", "${DEPS}/armv7"],
+  ["cp", "-r", "${dep.mbedtls}", "${DEPS}/armv7/mbedtls-src"],
+  ["rm", "-rf", "${DEPS}/armv7/mbedtls-src/framework"],
+  ["cp", "-r", "${dep.mbedtls-framework}", "${DEPS}/armv7/mbedtls-src/framework"],
+  ["cmake", "-S", "${DEPS}/armv7/mbedtls-src", "-B", "${DEPS}/armv7/mbedtls",
+   "-DCMAKE_SYSTEM_NAME=Darwin", "-DCMAKE_SYSTEM_PROCESSOR=arm", "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
+   "-DCMAKE_AR=${TC}/llvm-ar", "-DCMAKE_RANLIB=${TC}/llvm-ranlib", "-DCMAKE_C_COMPILER=${TC}/clang",
+   "-DCMAKE_C_COMPILER_TARGET=armv7-apple-ios5.0",
+   "-DCMAKE_C_FLAGS=-target armv7-apple-ios5.0 -B${TC} -isysroot ${SDK_V7} -DMBEDTLS_PLATFORM_MS_TIME_ALT",
+   "-DCMAKE_EXE_LINKER_FLAGS=-B${TC} -fuse-ld=ld", "-DCMAKE_BUILD_TYPE=Release",
+   "-DENABLE_TESTING=OFF", "-DENABLE_PROGRAMS=OFF", "-DMBEDTLS_FATAL_WARNINGS=OFF",
+   "-DUSE_SHARED_MBEDTLS_LIBRARY=OFF", "-DUSE_STATIC_MBEDTLS_LIBRARY=ON"],
+  ["cmake", "--build", "${DEPS}/armv7/mbedtls", "-j4", "--target", "mbedtls", "mbedx509", "mbedcrypto"],
+]
+outputs = ["${DEPS}/armv7/mbedtls/library/libmbedtls.a", "${DEPS}/armv7/mbedtls/library/libmbedx509.a",
+           "${DEPS}/armv7/mbedtls/library/libmbedcrypto.a"]
+bootstrap = true
+
+# connectx (TCP Fast Open) needs ios 9 and the __builtin_available runtime check it is guarded with has no
+# symbol in the armv7 slice, so the check stays out of curl
+[step.curl]
+needs = ["mbedtls", "dep-curl"]
+run = [
+  ["rm", "-rf", "${DEPS}/armv7/curl"],
+  ["cmake", "-S", "${dep.curl}", "-B", "${DEPS}/armv7/curl",
+   "-DCMAKE_SYSTEM_NAME=Darwin", "-DCMAKE_SYSTEM_PROCESSOR=arm", "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
+   "-DCMAKE_AR=${TC}/llvm-ar", "-DCMAKE_RANLIB=${TC}/llvm-ranlib", "-DCMAKE_C_COMPILER=${TC}/clang",
+   "-DCMAKE_C_COMPILER_TARGET=armv7-apple-ios5.0",
+   "-DCMAKE_C_FLAGS=-target armv7-apple-ios5.0 -B${TC} -isysroot ${SDK_V7} -DHAVE_NET_IF_H=1",
+   "-DCMAKE_EXE_LINKER_FLAGS=-B${TC} -fuse-ld=ld", "-DCMAKE_BUILD_TYPE=Release",
+   "-DCORESERVICES_FRAMEWORK=CoreFoundation",
+   "-DCOREFOUNDATION_FRAMEWORK=${SDK_V7}/System/Library/Frameworks/CoreFoundation.framework",
+   "-DSYSTEMCONFIGURATION_FRAMEWORK=${SDK_V7}/System/Library/Frameworks/SystemConfiguration.framework", "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_CURL_EXE=OFF",
+   "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTING=OFF", "-DCURL_USE_MBEDTLS=ON",
+   "-DMBEDTLS_INCLUDE_DIR=${DEPS}/armv7/mbedtls-src/include",
+   "-DMBEDTLS_LIBRARY=${DEPS}/armv7/mbedtls/library/libmbedtls.a",
+   "-DMBEDX509_LIBRARY=${DEPS}/armv7/mbedtls/library/libmbedx509.a",
+   "-DMBEDCRYPTO_LIBRARY=${DEPS}/armv7/mbedtls/library/libmbedcrypto.a",
+   "-DHAVE_BUILTIN_AVAILABLE=0", "-DCURL_USE_OPENSSL=OFF", "-DCURL_USE_LIBPSL=OFF", "-DUSE_NGHTTP2=OFF", "-DUSE_LIBIDN2=OFF",
+   "-DCURL_ZLIB=OFF", "-DCURL_BROTLI=OFF", "-DCURL_ZSTD=OFF", "-DCURL_USE_LIBSSH2=OFF",
+   "-DCURL_DISABLE_LDAP=ON", "-DCURL_DISABLE_LDAPS=ON", "-DCURL_DISABLE_TELNET=ON",
+   "-DCURL_DISABLE_DICT=ON", "-DCURL_DISABLE_FILE=ON", "-DCURL_DISABLE_TFTP=ON",
+   "-DCURL_DISABLE_FTP=ON", "-DCURL_DISABLE_RTSP=ON", "-DCURL_DISABLE_POP3=ON",
+   "-DCURL_DISABLE_IMAP=ON", "-DCURL_DISABLE_SMTP=ON", "-DCURL_DISABLE_GOPHER=ON",
+   "-DCURL_DISABLE_MQTT=ON", "-DENABLE_UNIX_SOCKETS=OFF"],
+  ["cmake", "--build", "${DEPS}/armv7/curl", "-j4"],
+]
+outputs = ["${DEPS}/armv7/curl/lib/libcurl.a"]
+bootstrap = true
+
+[step.mbedtls64]
+needs = ["dep-mbedtls", "dep-mbedtls-framework"]
+run = [
+  ["rm", "-rf", "${DEPS}/arm64/mbedtls-src", "${DEPS}/arm64/mbedtls"],
+  ["mkdir", "-p", "${DEPS}/arm64"],
+  ["cp", "-r", "${dep.mbedtls}", "${DEPS}/arm64/mbedtls-src"],
+  ["rm", "-rf", "${DEPS}/arm64/mbedtls-src/framework"],
+  ["cp", "-r", "${dep.mbedtls-framework}", "${DEPS}/arm64/mbedtls-src/framework"],
+  ["cmake", "-S", "${DEPS}/arm64/mbedtls-src", "-B", "${DEPS}/arm64/mbedtls",
+   "-DCMAKE_SYSTEM_NAME=Darwin", "-DCMAKE_SYSTEM_PROCESSOR=arm", "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
+   "-DCMAKE_AR=${TC}/llvm-ar", "-DCMAKE_RANLIB=${TC}/llvm-ranlib", "-DCMAKE_C_COMPILER=${TC}/clang",
+   "-DCMAKE_C_COMPILER_TARGET=arm64-apple-ios7.0",
+   "-DCMAKE_C_FLAGS=-target arm64-apple-ios7.0 -B${TC} -isysroot ${MEOW_SDK_ARM64} -DMBEDTLS_PLATFORM_MS_TIME_ALT",
+   "-DCMAKE_EXE_LINKER_FLAGS=-B${TC} -fuse-ld=ld", "-DCMAKE_BUILD_TYPE=Release",
+   "-DENABLE_TESTING=OFF", "-DENABLE_PROGRAMS=OFF", "-DMBEDTLS_FATAL_WARNINGS=OFF",
+   "-DUSE_SHARED_MBEDTLS_LIBRARY=OFF", "-DUSE_STATIC_MBEDTLS_LIBRARY=ON"],
+  ["cmake", "--build", "${DEPS}/arm64/mbedtls", "-j4", "--target", "mbedtls", "mbedx509", "mbedcrypto"],
+]
+outputs = ["${DEPS}/arm64/mbedtls/library/libmbedtls.a", "${DEPS}/arm64/mbedtls/library/libmbedx509.a",
+           "${DEPS}/arm64/mbedtls/library/libmbedcrypto.a"]
+bootstrap = true
+
+# connectx (TCP Fast Open) needs ios 9 and the __builtin_available runtime check it is guarded with has no
+# symbol in the armv7 slice, so the check stays out of curl
+[step.curl64]
+needs = ["mbedtls64", "dep-curl"]
+run = [
+  ["rm", "-rf", "${DEPS}/arm64/curl"],
+  ["cmake", "-S", "${dep.curl}", "-B", "${DEPS}/arm64/curl",
+   "-DCMAKE_SYSTEM_NAME=Darwin", "-DCMAKE_SYSTEM_PROCESSOR=arm", "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
+   "-DCMAKE_AR=${TC}/llvm-ar", "-DCMAKE_RANLIB=${TC}/llvm-ranlib", "-DCMAKE_C_COMPILER=${TC}/clang",
+   "-DCMAKE_C_COMPILER_TARGET=arm64-apple-ios7.0",
+   "-DCMAKE_C_FLAGS=-target arm64-apple-ios7.0 -B${TC} -isysroot ${MEOW_SDK_ARM64} -DHAVE_NET_IF_H=1",
+   "-DCMAKE_EXE_LINKER_FLAGS=-B${TC} -fuse-ld=ld", "-DCMAKE_BUILD_TYPE=Release",
+   "-DCORESERVICES_FRAMEWORK=CoreFoundation",
+   "-DCOREFOUNDATION_FRAMEWORK=${MEOW_SDK_ARM64}/System/Library/Frameworks/CoreFoundation.framework",
+   "-DSYSTEMCONFIGURATION_FRAMEWORK=${MEOW_SDK_ARM64}/System/Library/Frameworks/SystemConfiguration.framework", "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_CURL_EXE=OFF",
+   "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTING=OFF", "-DCURL_USE_MBEDTLS=ON",
+   "-DMBEDTLS_INCLUDE_DIR=${DEPS}/arm64/mbedtls-src/include",
+   "-DMBEDTLS_LIBRARY=${DEPS}/arm64/mbedtls/library/libmbedtls.a",
+   "-DMBEDX509_LIBRARY=${DEPS}/arm64/mbedtls/library/libmbedx509.a",
+   "-DMBEDCRYPTO_LIBRARY=${DEPS}/arm64/mbedtls/library/libmbedcrypto.a",
+   "-DHAVE_BUILTIN_AVAILABLE=0", "-DCURL_USE_OPENSSL=OFF", "-DCURL_USE_LIBPSL=OFF", "-DUSE_NGHTTP2=OFF", "-DUSE_LIBIDN2=OFF",
+   "-DCURL_ZLIB=OFF", "-DCURL_BROTLI=OFF", "-DCURL_ZSTD=OFF", "-DCURL_USE_LIBSSH2=OFF",
+   "-DCURL_DISABLE_LDAP=ON", "-DCURL_DISABLE_LDAPS=ON", "-DCURL_DISABLE_TELNET=ON",
+   "-DCURL_DISABLE_DICT=ON", "-DCURL_DISABLE_FILE=ON", "-DCURL_DISABLE_TFTP=ON",
+   "-DCURL_DISABLE_FTP=ON", "-DCURL_DISABLE_RTSP=ON", "-DCURL_DISABLE_POP3=ON",
+   "-DCURL_DISABLE_IMAP=ON", "-DCURL_DISABLE_SMTP=ON", "-DCURL_DISABLE_GOPHER=ON",
+   "-DCURL_DISABLE_MQTT=ON", "-DENABLE_UNIX_SOCKETS=OFF"],
+  ["cmake", "--build", "${DEPS}/arm64/curl", "-j4"],
+]
+outputs = ["${DEPS}/arm64/curl/lib/libcurl.a"]
+bootstrap = true
+
+[target.app]
+slices = ["armv7", "arm64"]
+output = "build/${slice}/IKClient"
+needs = ["mbedtls", "curl", "mbedtls64", "curl64"]
+cflags = ["-fobjc-arc", "-Wall", "-O2", "-Isrc", "-I${dep.curl}/include",
+          "-I${DEPS}/${slice}/mbedtls-src/include", "-DMBEDTLS_PLATFORM_MS_TIME_ALT"]
+ldflags = ["-ObjC", "-framework", "CoreText", "-lc++", "-lz",
+           "-L${DEPS}/${slice}/curl/lib", "-L${DEPS}/${slice}/mbedtls/library",
+           "-lcurl", "-lmbedtls", "-lmbedx509", "-lmbedcrypto",
+           "-framework", "UIKit", "-framework", "Foundation", "-framework", "CoreGraphics",
+           "-framework", "QuartzCore", "-framework", "CoreFoundation", "-framework", "SystemConfiguration",
+           "-framework", "ImageIO", "-framework", "MobileCoreServices"]
+[target.app.per_slice.armv7]
+ldflags = ["-nostartfiles", "${CRT_V7}"]
+[[target.app.src]]
+files = ["src/*.m", "src/*/*.m", "src/*/*/*.m", "src/*/*/*/*.m", "src/Core/*.c"]
+[[target.app.src]]
+files = ["src/Backend/IKMaterialPalette.mm",
+         "third_party/material-color-utilities/cpp/blend/blend.cc",
+         "third_party/material-color-utilities/cpp/cam/cam.cc",
+         "third_party/material-color-utilities/cpp/cam/hct.cc",
+         "third_party/material-color-utilities/cpp/cam/hct_solver.cc",
+         "third_party/material-color-utilities/cpp/cam/viewing_conditions.cc",
+         "third_party/material-color-utilities/cpp/contrast/contrast.cc",
+         "third_party/material-color-utilities/cpp/dislike/dislike.cc",
+         "third_party/material-color-utilities/cpp/dynamiccolor/dynamic_color.cc",
+         "third_party/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.cc",
+         "third_party/material-color-utilities/cpp/dynamiccolor/material_dynamic_colors.cc",
+         "third_party/material-color-utilities/cpp/palettes/tones.cc",
+         "third_party/material-color-utilities/cpp/scheme/scheme_tonal_spot.cc",
+         "third_party/material-color-utilities/cpp/utils/utils.cc"]
+cflags = ["-std=c++17", "-stdlib=libc++", "-D_LIBCPP_DISABLE_AVAILABILITY", "-Ithird_party/material-color-utilities"]
+
+[target.ikdpkg]
+slices = ["armv7", "arm64"]
+output = "build/${slice}/ikdpkg"
+cflags = ["-std=c99", "-D_DARWIN_C_SOURCE", "-Wall", "-Wextra", "-Os", "-Isrc"]
+[target.ikdpkg.per_slice.armv7]
+ldflags = ["-nostartfiles", "${CRT_V7}"]
+[[target.ikdpkg.src]]
+files = ["src/Helper/ikdpkg.c", "src/Core/ik_package.c"]
+
+[fat.ikdpkg-fat]
+from = "ikdpkg"
+output = "build/fat/ikdpkg"
+sign = true
+
+[fat.universal]
+from = "app"
+output = "build/fat/IKClient"
+entitlements = "Resources/entitlements.plist"
+
+[icons.home]
+round = 0.24
+drop_alpha = false
+master = "assets/master.png"
+out = "build/home"
+[icons.home.sizes]
+"Icon.png" = 57
+"Icon@2x.png" = 114
+"Icon-72.png" = 72
+"Icon-72@2x.png" = 144
+"Icon-60@2x.png" = 120
+"Icon-60@3x.png" = 180
+"Icon-76.png" = 76
+"Icon-76@2x.png" = 152
+"Icon-83.5@2x.png" = 167
+"Icon-29.png" = 29
+"Icon-29@2x.png" = 58
+"Icon-29@3x.png" = 87
+"Icon-40.png" = 40
+"Icon-40@2x.png" = 80
+"Icon-40@3x.png" = 120
+"Icon-50.png" = 50
+"Icon-50@2x.png" = 100
+
+[launch.main]
+icon = "assets/master.png"
+icon_points = 96
+icon_round = 0.21
+out = "build/launch"
+background = "#24112F"
+images = [
+{ name = "Default.png", width = 320, height = 480, scale = 1 },
+{ name = "Default@2x.png", width = 320, height = 480, scale = 2 },
+{ name = "Default-568h@2x.png", width = 320, height = 568, scale = 2 },
+{ name = "Default-667h@2x.png", width = 375, height = 667, scale = 2 },
+{ name = "Default-736h@3x.png", width = 414, height = 736, scale = 3 },
+{ name = "Default-812h@3x.png", width = 375, height = 812, scale = 3 },
+{ name = "Default-896h@2x.png", width = 414, height = 896, scale = 2 },
+{ name = "Default-896h@3x.png", width = 414, height = 896, scale = 3 },
+{ name = "Default-Portrait.png", width = 768, height = 1024, scale = 1 },
+{ name = "Default-Portrait@2x.png", width = 768, height = 1024, scale = 2 },
+{ name = "Default-Landscape.png", width = 1024, height = 768, scale = 1 },
+{ name = "Default-Landscape@2x.png", width = 1024, height = 768, scale = 2 },
+]
+[ipa.ipa]
+prefix = "Payload/iKlassikaExtra.app"
+output = "build/iKlassikaExtra.ipa"
+needs = ["universal", "icons-home", "launch-main", "glyphs-ui", "emoji"]
+file = [
+  { from = "build/fat/IKClient", to = "IKClient", mode = "755" },
+  { from = "Resources/Info.plist", to = "Info.plist" },
+  { from = "Resources/English.plist", to = "English.plist" },
+  { from = "Resources/cacert.pem", to = "cacert.pem" },
+  { from = "build/emoji.pack", to = "emoji.pack" },
+]
+tree = [{ from = "Resources/Fonts", to = "Fonts" }, { from = "build/glyphs", to = "Icons" }, { from = "build/home", to = "" }, { from = "build/launch", to = "" }, { from = "Resources/Icons", to = "Icons" }]
+
+[test.slider]
+src = ["src/Core/ik_slider.c", "tests/test_slider.c"]
+cflags = ["-std=c99", "-Wall", "-Wextra", "-Isrc"]
+sanitize = "address,undefined"
+args = ["tests/fixtures/slider_home.html", "tests/fixtures/collection_page.html"]
+inputs = ["tests/fixtures/*"]
+
+[test.accent]
+src = ["src/Core/ik_accent.c", "tests/test_accent.c"]
+cflags = ["-std=c99", "-Wall", "-Wextra", "-Isrc"]
+sanitize = "address,undefined"
+libs = ["m"]
+
+[test.material]
+run = ["bash", "tests/run_material_palette.sh"]
+inputs = ["tests/test_material_palette.cc", "tests/run_material_palette.sh", "third_party/material-color-utilities/cpp/*/*.cc", "third_party/material-color-utilities/cpp/*/*.h"]
+
+[test.package]
+src = ["src/Core/ik_package.c", "tests/test_package.c"]
+cflags = ["-std=c99", "-Wall", "-Wextra", "-Isrc"]
+sanitize = "address,undefined"
+
+[glyphs.ui]
+src = ["assets/Cookie12Sided.svg", "assets/JetBrainsMonoFace.svg"]
+out = "build/glyphs"
+prefix = "glyph-"
+size = 144
+scales = [1, 2, 3]
+
+[deb.deb]
+output = "build/iKlassikaExtra.deb"
+control = "packaging/control"
+needs = ["universal", "icons-home", "launch-main", "glyphs-ui", "emoji", "ikdpkg-fat"]
+require_exec = ["Applications/iKlassikaExtra.app/IKClient", "Applications/iKlassikaExtra.app/ikdpkg"]
+file = [
+  { from = "build/fat/IKClient", to = "Applications/iKlassikaExtra.app/IKClient", mode = "755" },
+  { from = "Resources/Info.plist", to = "Applications/iKlassikaExtra.app/Info.plist" },
+  { from = "Resources/English.plist", to = "Applications/iKlassikaExtra.app/English.plist" },
+  { from = "Resources/cacert.pem", to = "Applications/iKlassikaExtra.app/cacert.pem" },
+  { from = "build/emoji.pack", to = "Applications/iKlassikaExtra.app/emoji.pack" },
+  # setuid root, dpkg cannot run as mobile
+  { from = "build/fat/ikdpkg", to = "Applications/iKlassikaExtra.app/ikdpkg", mode = "4755" },
+]
+tree = [
+  { from = "Resources/Fonts", to = "Applications/iKlassikaExtra.app/Fonts" },
+  { from = "build/home", to = "Applications/iKlassikaExtra.app" },
+  { from = "build/launch", to = "Applications/iKlassikaExtra.app" },
+  { from = "build/glyphs", to = "Applications/iKlassikaExtra.app/Icons" },
+  { from = "Resources/Icons", to = "Applications/iKlassikaExtra.app/Icons" },
+]
+
+[step.check-symbols]
+run = [["bash", "scripts/check_legacy_symbols.sh", "build/fat/IKClient"]]
+env = { IK_SDK_V7_RUNTIME = "${IK_SDK_V7_RUNTIME:-${THEOS}/sdks/iPhoneOS7.1.sdk}", IK_TC = "${TC}", IK_SDK_V5 = "${IK_SDK_V5:-${THEOS}/sdks/iPhoneOS5.1.sdk}" }
+needs = ["universal"]
+stamp = "build/stamps/check-symbols"
+
+[verify.check-app]
+file = "build/fat/IKClient"
+slices = ["armv7", "arm64"]
+min_ios = "5.0"
+signed = true
+allow_dylibs = ["/usr/lib/", "/System/Library/Frameworks/"]
+needs = ["universal"]
+
+[verify.check-helper]
+file = "build/fat/ikdpkg"
+slices = ["armv7", "arm64"]
+min_ios = "5.0"
+signed = true
+allow_dylibs = ["/usr/lib/"]
+needs = ["ikdpkg-fat"]
+
+[step.check-helper-symbols]
+run = [["bash", "scripts/check_legacy_symbols.sh", "build/fat/ikdpkg"]]
+env = { IK_SDK_V7_RUNTIME = "${IK_SDK_V7_RUNTIME:-${THEOS}/sdks/iPhoneOS7.1.sdk}", IK_TC = "${TC}", IK_SDK_V5 = "${IK_SDK_V5:-${THEOS}/sdks/iPhoneOS5.1.sdk}" }
+needs = ["ikdpkg-fat"]
+stamp = "build/stamps/check-helper-symbols"
+
+[step.check-packages]
+needs = ["ipa", "deb", "check-app", "check-symbols", "check-helper", "check-helper-symbols"]
+inputs = ["tests/check_packages.py", "build/iKlassikaExtra.ipa", "build/iKlassikaExtra.deb"]
+run = [["python3", "tests/check_packages.py"]]
+stamp = "build/stamps/check-packages"
+
+[step.emoji]
+inputs = ["scripts/emoji_pack.c", "${EMOJI}"]
+outputs = ["build/emoji.pack"]
+run = [
+  ["${MEOW_HOST_CC}", "-std=c99", "-O2", "scripts/emoji_pack.c", "-lpng", "-lwebp", "-o", "build/emoji_pack"],
+  ["build/emoji_pack", "${EMOJI}", "build/emoji.pack.tmp"],
+  ["mv", "build/emoji.pack.tmp", "build/emoji.pack"]
+]
+
+[test.features]
+src = ["src/Core/ik_slider.c", "src/Core/ik_avatar.c", "tests/test_features.c"]
+cflags = ["-std=c99", "-Wall", "-Wextra", "-Isrc"]
+sanitize = "address,undefined"
+
+[test.ipa-manifest]
+run = ["python3", "tests/test_ipa.py"]
+inputs = ["src/Core/ik_ipa.c", "src/Core/ik_ipa.h", "tests/test_ipa.py"]
