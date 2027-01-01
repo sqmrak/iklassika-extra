@@ -1,4 +1,5 @@
 #import "Core/IKLanguage.h"
+#import "Core/IKDesign.h"
 #import "IKModernRootViewController.h"
 
 #import "IKModernCatalogViewController.h"
@@ -76,6 +77,7 @@
 	[self.view addSubview:self.tabBar];
 
 	self.tabBarSeparator = [[UIView alloc] initWithFrame:CGRectZero];
+	self.tabBarSeparator.hidden = [IKDesign isExpressive];
 	self.tabBarSeparator.backgroundColor = [IKModernTheme separatorColor];
 	[self.view addSubview:self.tabBarSeparator];
 
@@ -91,7 +93,7 @@
 
 	/* keep the tabs within reach on a wide ipad screen */
 	CGFloat barWidth = width;
-	if ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad) {
+	if (![IKDesign isExpressive] && [[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad) {
 		BOOL landscape = width > height;
 		barWidth = MIN(width, MAX(320, floorf(width * (landscape ? 0.4f : 0.6f))));
 		self.tabBar.layer.cornerRadius = 14.0f;
