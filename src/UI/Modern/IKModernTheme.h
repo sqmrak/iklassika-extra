@@ -5,6 +5,10 @@
 + (UIColor *)searchTextColor;
 + (UIBarButtonItem *)backButtonForTarget:(id)target action:(SEL)action;
 
++ (UIColor *)navigationBarSurface;
++ (UIColor *)navigationIndicator;
++ (UIColor *)navigationSelectedIcon;
++ (UIColor *)navigationSelectedLabel;
 + (UIColor *)backgroundColor;
 + (UIColor *)surfaceColor;
 + (UIColor *)groupedPageColor;

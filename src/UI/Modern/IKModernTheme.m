@@ -81,6 +81,10 @@ static UIColor *IKModernRole(NSString *name) {
 
 @implementation IKModernTheme
 
++ (UIColor *)navigationBarSurface { return IKModernRole(@"Surface Container"); }
++ (UIColor *)navigationIndicator { return IKModernRole(@"Secondary Container"); }
++ (UIColor *)navigationSelectedIcon { return IKModernRole(@"On Secondary Container"); }
++ (UIColor *)navigationSelectedLabel { return IKModernRole(@"Secondary"); }
 + (UIColor *)backgroundColor { return IKModernRole(@"Background"); }
 + (UIColor *)surfaceColor { return IKModernRole([IKDesign isExpressive] ? @"Secondary Container" : @"Surface Variant"); }
 // in the dark themes the page stays the darkest layer and the rows sit above it

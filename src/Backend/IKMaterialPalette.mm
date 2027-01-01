@@ -50,6 +50,7 @@ static UIColor *IKMaterialColorFromArgb(Argb argb) {
 	IK_MATERIAL_ROLE(@"On Error Container", MaterialDynamicColors::OnErrorContainer());
 	IK_MATERIAL_ROLE(@"Background", MaterialDynamicColors::Background());
 	IK_MATERIAL_ROLE(@"On Background", MaterialDynamicColors::OnBackground());
+	IK_MATERIAL_ROLE(@"Surface Container", MaterialDynamicColors::SurfaceContainer());
 	IK_MATERIAL_ROLE(@"Surface", MaterialDynamicColors::Surface());
 	IK_MATERIAL_ROLE(@"On Surface", MaterialDynamicColors::OnSurface());
 	IK_MATERIAL_ROLE(@"Surface Variant", MaterialDynamicColors::SurfaceVariant());
