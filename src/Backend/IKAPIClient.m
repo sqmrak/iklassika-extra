@@ -57,7 +57,7 @@ static NSString *IKPercentEscape(NSString *value) {
 	NSMutableDictionary *preview = [NSMutableDictionary dictionary];
 	NSUInteger cost = 0;
 	for (NSString *key in @[@"id", @"title", @"icon", @"login", @"category", @"app_version",
-		@"ios_version", @"app_size", @"description", @"additional_description",
+		@"ios_version", @"bit_64", @"app_size", @"description", @"additional_description",
 		@"screenshot1", @"screenshot2", @"screenshot3"]) {
 		id value = [record objectForKey:key];
 		if ([value isKindOfClass:[NSString class]]) cost += [value length] * 2;
@@ -274,6 +274,7 @@ static NSDictionary *IKPublicAppRecord(NSData *data, NSInteger appID, NSString *
 			[record setObject:link forKey:@"download_link"];
 		}
 	}
+	if (page.supports_64_bit) [record setObject:@1 forKey:@"bit_64"];
 	if (page.ios[0]) [record setObject:[NSString stringWithUTF8String:page.ios] forKey:@"ios_version"];
 	NSString *text = [NSString stringWithUTF8String:page.description];
 	if (text.length) [record setObject:text forKey:@"description"];

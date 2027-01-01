@@ -79,6 +79,7 @@ int ik_profile_stats(const char *html, size_t len, char values[3][32]);
 
 typedef struct {
 	size_t json_offset, json_length, count;
+	int supports_64_bit;
 	char screenshots[3][IK_SLIDER_URL_MAX];
 	char ios[32];
 	char author[128];

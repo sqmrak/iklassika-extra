@@ -53,6 +53,7 @@ static NSInteger IKIntegerValue(NSDictionary *dictionary, NSString *key) {
 	_appType = [IKStringValue(dictionary, @"type") copy];
 	_category = [IKStringValue(dictionary, @"category") copy];
 	_appVersion = [IKStringValue(dictionary, @"app_version") copy];
+	_supports64Bit = IKIntegerValue(dictionary, @"bit_64") == 1;
 	_iosVersion = [IKStringValue(dictionary, @"ios_version") copy];
 	NSString *size = IKStringValue(dictionary, @"app_size");
 	if ([[size stringByReplacingOccurrencesOfString:@"," withString:@"."] doubleValue] > 0) {

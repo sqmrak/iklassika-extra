@@ -9,6 +9,7 @@
 @property (nonatomic, copy) NSString *category;
 @property (nonatomic, copy) NSString *appVersion;
 @property (nonatomic, copy) NSString *iosVersion;
+@property (nonatomic, assign) BOOL supports64Bit;
 @property (nonatomic, copy) NSString *appSize;
 @property (nonatomic, copy) NSString *login;
 @property (nonatomic, copy) NSString *downloadLink;

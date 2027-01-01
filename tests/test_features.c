@@ -84,6 +84,12 @@ int main(int argc, char **argv) {
 	assert(page.download_id == 42 && !strcmp(page.download, "https://example.org/a.deb"));
 	assert(page.count == 1 && !strcmp(page.screenshots[0], "https://iklassika.ru/img/a.jpg"));
 	assert(!strcmp(page.description, "A & B\nC") && !strcmp(page.ios, "5.0"));
+	assert(!page.supports_64_bit);
+	const char *arch = "<script type=\"application/ld+json\">{}</script><span>iOS: 5.0\n · 64-bit\n · Версия: 1.5.0</span>";
+	assert(ik_app_page_parse(arch, strlen(arch), &page) && page.supports_64_bit);
+	assert(ik_app_page_parse(arch, strlen(arch) - 1, &page) && !page.supports_64_bit);
+	const char *other = "<script type=\"application/ld+json\">{}</script><span>iOS: 5.0</span><p> · 64-bit</p>";
+	assert(ik_app_page_parse(other, strlen(other), &page) && !page.supports_64_bit);
 	assert(!ik_app_page_parse(detail, 34, &page));
 	assert(!ik_app_page_parse(detail, IK_SLIDER_HTML_MAX + 1, &page));
 	for (int i = 1; i < argc; i++) {

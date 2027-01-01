@@ -654,6 +654,15 @@ int ik_app_page_parse(const char *html, size_t len, ik_app_page *page) {
 		const char *stop = ios;
 		while (stop < end && ((*stop >= '0' && *stop <= '9') || *stop == '.')) stop++;
 		if ((size_t)(stop - ios) < sizeof(page->ios)) memcpy(page->ios, ios, stop - ios);
+		const char *finish = find_text(stop, end, "</span>");
+		if (finish && finish - stop < 256 && page->ios[0]) {
+			trim(&stop, &finish);
+			const char *marker = following(stop, finish, "· 64-bit");
+			if (marker && marker - stop == sizeof("· 64-bit") - 1) {
+				trim(&marker, &finish);
+				page->supports_64_bit = marker == finish || find_text(marker, finish, "·") == marker;
+			}
+		}
 	}
 
 	const char *gallery = following(close, end, "id=\"screenshot-gallery\">");
