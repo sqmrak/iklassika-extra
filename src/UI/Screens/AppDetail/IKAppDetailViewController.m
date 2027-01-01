@@ -261,7 +261,8 @@
 					   self.app.login.length > 0 ? self.app.login : @"—",
 					   self.app.category.length > 0 ? self.app.category : @"—",
 					   self.app.appSize.length > 0 ? self.app.appSize : @"—",
-					   self.app.iosVersion.length > 0 ? self.app.iosVersion : @"—",
+					   self.app.supports64Bit ? [self.app.iosVersion stringByAppendingString:@" · 64-bit"] :
+					   (self.app.iosVersion.length ? self.app.iosVersion : @"—"),
 					   nil];
 
 	cell.textLabel.text = [titles objectAtIndex:row];

@@ -220,9 +220,12 @@ static CGFloat const IKModernDetailShotDefaultWidth = 135.0f;
 	self.categoryLabel.text = self.app.category;
 	[self.iconView setIconURLString:self.app.iconURLString];
 
+	UILabel *requirement = [self.statValueLabels objectAtIndex:1];
+	requirement.numberOfLines = self.app.supports64Bit ? 2 : 1;
+	NSString *ios = self.app.iosVersion.length ? [NSString stringWithFormat:@"iOS %@+", self.app.iosVersion] : @"—";
 	NSArray *values = [NSArray arrayWithObjects:
 					   self.app.appVersion.length > 0 ? self.app.appVersion : @"—",
-					   self.app.iosVersion.length > 0 ? [NSString stringWithFormat:@"iOS %@+", self.app.iosVersion] : @"—",
+					   self.app.supports64Bit ? [ios stringByAppendingString:@"\n64-bit"] : ios,
 					   self.app.appSize.length > 0 ? self.app.appSize : @"—",
 					   nil];
 	for (NSUInteger index = 0; index < values.count; index++) {
@@ -338,9 +341,9 @@ static CGFloat const IKModernDetailShotDefaultWidth = 135.0f;
 	for (NSUInteger index = 0; index < self.statValueLabels.count; index++) {
 		CGFloat x = left + cellWidth * (CGFloat)index;
 		((UILabel *)[self.statCaptionLabels objectAtIndex:index]).frame = CGRectMake(x, y, cellWidth, 14.0f);
-		((UILabel *)[self.statValueLabels objectAtIndex:index]).frame = CGRectMake(x, y + 15.0f, cellWidth, 22.0f);
+		((UILabel *)[self.statValueLabels objectAtIndex:index]).frame = CGRectMake(x, y + 15.0f, cellWidth, index == 1 && self.app.supports64Bit ? 42 : 22);
 	}
-	y += 37.0f + 20.0f;
+	y += self.app.supports64Bit ? 77 : 57;
 
 	if (!self.screenshotsScroll.hidden) {
 		self.screenshotsTitleLabel.frame = CGRectMake(left, y, width, 24.0f);
